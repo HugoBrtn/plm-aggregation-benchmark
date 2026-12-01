@@ -1,0 +1,16 @@
+# Generated data (inputs in data/<dataset>/ are versioned)
+data/*/embeddings/
+data/*/scores/
+data/*/pair_measures/
+data/*/baselines/
+data/*/downloads/
+data/*/results/
+data/results/
+data/logs/
+logs/
+.cache/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
