@@ -33,6 +33,37 @@ Each data set is split into a tuning half and a held-out half. For each data set
 criterion, the variant of each level (and, for the best layer, the layer) is chosen on the
 tuning half, and the value is reported on the held-out half.
 
+![Overview of the four levels and of the evaluation](docs/figures/fig-overview.png)
+
+*Overview (Figure 1 of the article). **A.** Each protein is embedded by a protein language
+model; the residue embeddings can be read from any layer, not only the final one. They are
+compared at four levels: one pooled vector, K-means centroids, a sliced-Wasserstein
+descriptor of their distribution, or the ordered sequence aligned by dynamic time warping.
+Only the last level keeps the order of the residues. **B.** The three evaluations.*
+
+## Main results
+
+- The final layer of the three models keeps little of the homology signal: read from an
+  intermediate layer, average pooling gains 0.25 to 0.36 in mean sensitivity on SCOPe40.
+- At the final layer, dynamic time warping is the best aggregation for the three models
+  (0.14 to 0.48, against at most 0.23 for the other levels); with ProtT5 it comes close to
+  Foldseek (0.48 against 0.51).
+- At the best layer, dynamic time warping still ranks first (0.46 to 0.53, against 0.42 to
+  0.48 for the best other level), with a smaller margin.
+- Choosing the layer improves results as much as or more than changing the aggregation, at
+  no extra cost once the layer is known, whereas dynamic time warping needs about 6,000 times
+  more operations than pooled vectors.
+
+![Every level at every layer](docs/figures/layer-sweep.png)
+
+*Held-out value of each level at every layer (normalised hidden states). Open markers: layer
+chosen on the tuning half. Horizontal lines: search tools.*
+
+![Gains over average pooling at the final layer](docs/figures/gains.png)
+
+*Gain over average pooling at the final layer (value under each model) when changing the
+level only, the layer only, or both.*
+
 ## Contents
 
 ```
@@ -49,6 +80,7 @@ slurm/               the same sweep as Slurm jobs
 run.sh               runs one step and records its time and resources
 tests/               DTW test and end-to-end test on a subset
 data/                input files (below); results are written next to them
+docs/figures/        figures of the article shown in this README
 ```
 
 ## Installation
@@ -152,6 +184,11 @@ Cost per representation on SCOPe40, measured on one NVIDIA L40S GPU and 16 to 32
 | Embeddings | 4 to 5 min per model, all layers |
 | Levels 1 to 3 | 30 to 40 min on CPU |
 | DTW | about 20 min on the GPU |
+
+![Sensitivity against compute time on SCOPe40](docs/figures/scope-pareto.png)
+
+*SCOPe40: mean sensitivity against compute time per representation (embeddings included),
+at the final layer (filled) and at the best layer (open).*
 
 Disk use: about 5 GB of embeddings per SCOPe40 layer, 6 GB per four-proteome layer and
 2.3 GB per single-copy-gene layer, for the layers of one batch only.
